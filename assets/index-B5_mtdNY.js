@@ -4421,11 +4421,14 @@ void main() {
   float opacityHere() {
     return vPlace.y > solid.x && vPlace.y < solid.y && vPlace.x > solid.z && vPlace.x < solid.w ? 1.0 : opacity;
   }
-  bool behindLast() { return ! first && gl_FragCoord.z <= texelFetch( nearer, ivec2( gl_FragCoord.xy ), 0 ).r; }
+  const float AGAIN = 1.2e-7;
+  bool drawnBefore( float depth ) { return ! first && depth <= texelFetch( nearer, ivec2( gl_FragCoord.xy ), 0 ).r + AGAIN; }
   #endif
   void main() {
     #ifdef LAYER
-      if ( behindLast() ) discard;
+      float depth = gl_FragCoord.z;
+      if ( drawnBefore( depth ) ) discard;
+      gl_FragDepth = depth;
     #endif
     vec3 n = normalize( vNormalW ) * ( gl_FrontFacing ? 1.0 : -1.0 );
     vec3 v = normalize( cameraPosition - vWorld );
